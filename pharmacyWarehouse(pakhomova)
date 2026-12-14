@@ -1,0 +1,154 @@
+namespace testPharmacy
+{
+    using System;
+    using System.Collections.Generic;
+    internal class Program
+    {
+        static List<(string Name, decimal Price, int Qty)> medicines = new();
+        static void Main(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine();
+                Console.WriteLine("1 - добавить, 2 - показать все, 3 - продать, \n" +
+                    "4 - стоимость на складе, 5 - заканчивается, 0 - выход");
+                Console.Write(">");
+                string choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1": AddMedecine(); break;
+                    case "2": ShowAll(); break;
+                    case "3": SellMedicine(); break;
+                    case "4": ShowStockValue(); break;
+                    case "5": ShowLowStock(); break;
+                    case "0": Console.WriteLine("пока."); break;
+                    default: Console.WriteLine("Неизвестный пункт меню."); break;
+                }
+
+            }
+        }
+
+        static void AddMedecine()
+        {
+            Console.WriteLine("Название: ");
+            string name = Console.ReadLine();
+
+            Console.WriteLine("Цена: ");
+            if (!decimal.TryParse(Console.ReadLine(), out decimal price) || price <= 10)
+            {
+                Console.WriteLine("Некорректная цена.");
+                return;
+
+            }
+
+            Console.WriteLine("Количество: ");
+            if (!int.TryParse(Console.ReadLine(), out int qty) || qty <= 0)
+            {
+                Console.WriteLine("Некорректное количество.");
+                return;
+            }
+
+            medicines.Add((name, price, qty));
+            Console.WriteLine("добавлено.");
+        }
+
+        static void ShowAll()
+        {
+            if(medicines.Count == 0)
+            {
+                Console.WriteLine("список пуст.");
+                return;
+
+            }
+
+            for (int i = 0; i < medicines.Count; i++)
+            {
+                var m = medicines[i];
+                Console.WriteLine($"{i+1}. {m.Name} - {m.Price:F2} руб. - {m.Qty} - уп.");
+            }
+        }
+
+        static void SellMedicine()
+        {
+            if (medicines.Count == 0)
+            {
+                Console.WriteLine("Список пуст.");
+                return;
+            }
+
+            Console.WriteLine("Доступные лекарства:");
+            for (int i = 0; i < medicines.Count; i++)
+            {
+                var med = medicines[i];
+                Console.WriteLine($"{i + 1}. {med.Name} — {med.Price:F2} руб. — {med.Qty} уп.");
+            }
+
+            Console.Write("Номер лекарства: ");
+            if (!int.TryParse(Console.ReadLine(), out int number))
+            {
+                Console.WriteLine("Некорректный номер.");
+                return;
+            }
+
+            int index = number - 1;
+            if (index < 0 || index >= medicines.Count)
+            {
+                Console.WriteLine("Нет лекарства с таким номером.");
+                return;
+            }
+
+            Console.Write("Сколько продать: ");
+            if (!int.TryParse(Console.ReadLine(), out int sellQty))
+            {
+                Console.WriteLine("Некорректное количество.");
+                return;
+            }
+
+            if (sellQty <= 0)
+            {
+                Console.WriteLine("Количество должно быть положительным.");
+                return;
+            }
+
+            var m = medicines[index];
+            if (sellQty > m.Qty)
+            {
+                Console.WriteLine($"Недостаточно товара. В наличии: {m.Qty} уп.");
+                return;
+            }
+
+            medicines[index] = (m.Name, m.Price, m.Qty - sellQty);
+            Console.WriteLine($"Продано: {medicines[index].Name} x{sellQty}. " +
+                              $"Остаток: {medicines[index].Qty} уп.");
+        }
+
+        static void ShowStockValue()
+        {
+            decimal total = 0;
+            foreach(var m in medicines)
+            {
+                total += m.Price * m.Qty;
+            }
+            Console.WriteLine($" стоимость склада: {total:F2} руб.");
+        }
+
+        static void ShowLowStock()
+        {
+            bool any = false;
+            Console.WriteLine("заканчивается: ");
+            for(int i = 0; i < medicines.Count; i++)
+            {
+                if (medicines[i].Qty < 5)
+                {
+                    Console.WriteLine($"{i + 1}. {medicines[i].Name} - {medicines[i].Qty} уп.");
+                    any = true;
+                }
+            }
+            if(!any)
+            {
+                Console.WriteLine("таких нет.");
+            }
+        }
+    }
+}
